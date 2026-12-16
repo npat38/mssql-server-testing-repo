@@ -1,0 +1,35 @@
+services:
+  making-apis:
+    build:
+      context: .
+      tags:
+        - "niharika/making-apis"
+    depends_on:
+      - db
+    links:
+      - db
+    image: niharika/making-apis:latest
+    restart: no #unless-stopped
+    ports:
+      - 8000:8000
+    environment:
+      - TZ=${TZ}
+      - DB_HOST=db
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DRIVER=${DRIVER}
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    ports:
+      - ${DB_PORT}:1433
+    environment:
+      ACCEPT_EULA: Y
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_PID: Developer
+    volumes:
+      - product_data:/var/opt/mssql
+volumes:
+  product_data:
+    name: test_product_data
