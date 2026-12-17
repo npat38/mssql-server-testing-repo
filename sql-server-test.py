@@ -17,8 +17,8 @@ connection = f"""
     DRIVER={{{os.getenv('DRIVER_NAME')}}};
     SERVER={os.getenv('SERVER_NAME')};
     DATABASE={os.getenv('DATABASE_NAME')};
-    &Encrypt=yes;
-    &TrustServerCertificate=yes;
+    Encrypt=yes;
+    TrustServerCertificate=yes;
     uid={os.getenv('UID')};
     pwd={os.getenv('PWD')};
 
