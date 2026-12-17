@@ -1,11 +1,11 @@
 from pydantic import BaseModel
 from typing import Optional, List
-import pyodbc as odbc #pip install pyodbc
 import os 
 from dotenv import load_dotenv
 
 from fastapi import FastAPI, HTTPException, Depends
 from sqlalchemy import NVARCHAR, create_engine, Column, Integer, String
+import sqlalchemy
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.engine import URL
@@ -17,44 +17,24 @@ connection = f"""
     DRIVER={{{os.getenv('DRIVER_NAME')}}};
     SERVER={os.getenv('SERVER_NAME')};
     DATABASE={os.getenv('DATABASE_NAME')};
-    Trusted_Connection=yes;
+    &Encrypt=yes;
+    &TrustServerCertificate=yes;
     uid={os.getenv('UID')};
     pwd={os.getenv('PWD')};
 
 """
 
-# Establishing the connection to the database using the connection string
-conn = odbc.connect(connection)
-
-#executing a query to fetch all records from the Employees table in the Northwinds database
-query = """
-    SELECT [EmployeeID]
-      ,[LastName]
-      ,[FirstName]
-      ,[Title]
-      ,[TitleOfCourtesy]
-      ,[City]
-      ,[Region]
-      ,[Country] 
-    
-    FROM [Northwinds].[dbo].[Employees]
-"""
-#this will create a cursor object that will allow us to execute the query and fetch the results.
-cursor = conn.cursor()
-cursor.execute(query)
-results = cursor.fetchall()
-for row in results:
-    print(row[0], "|", row[1], "|", row[2], "|", row[3], "|", row[4], "|", row[5], "|", row[6], "|", row[7])
-cursor.close()
-conn.close()
-
-print()
-print("The above data was fetched from the Northwinds database using pyodbc and printed to the console, and it is working.")
-# --------------------------------------------------------------------------------------------------------------------------------
-# Part 2: Create a REST API to add more data or request more data 
-
 app = FastAPI(title= "Northwinds API", description= "this is a description of working through the Northwinds database using FastAPi")
 engine = create_engine( URL.create("mssql+pyodbc", query={"odbc_connect": connection}))
+
+try:
+    with engine.connect() as conn:
+        conn.execute("SELECT 1")
+        print("Connection successful!")
+except sqlalchemy.exc.OperationalError as err:
+    print("Error code:", err.orig.args[0])  # MySQL error number
+    print("Message:", err.orig)
+    
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 

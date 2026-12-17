@@ -1,35 +1,35 @@
 services:
-  making-apis:
+  mssql-server-testing:
     build:
       context: .
+      dockerfile: Dockerfile.dev
       tags:
-        - "niharika/making-apis"
-    depends_on:
-      - db
-    links:
-      - db
-    image: niharika/making-apis:latest
+        - "niharika/mssql-server-testing"
+    image: niharika/mssql-server-testing:latest
+    env_file:
+      - .env
     restart: no #unless-stopped
     ports:
-      - 8000:8000
+      - "8000:8000"
     environment:
       - TZ=${TZ}
       - DB_HOST=db
       - DB_PORT=${DB_PORT}
-      - DB_USER=${DB_USER}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - DRIVER=${DRIVER}
-  db:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    restart: unless-stopped
-    ports:
-      - ${DB_PORT}:1433
-    environment:
-      ACCEPT_EULA: Y
-      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
-      MSSQL_PID: Developer
-    volumes:
-      - product_data:/var/opt/mssql
+      - DB_USER=${UID}
+      - DB_PASSWORD=${PWD}
+      - DRIVER=${DRIVER_NAME}
+
+    db:
+      image: mcr.microsoft.com/mssql/server:2022-latest
+      restart: unless-stopped
+      ports:
+        - ${DB_PORT}:1433
+      environment:
+        ACCEPT_EULA: Y
+        MSSQL_SA_PASSWORD: ${PWD}
+        MSSQL_PID: Developer
+      volumes:
+        - product_data:/var/opt/mssql
 volumes:
   product_data:
     name: test_product_data

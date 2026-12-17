@@ -1,0 +1,17 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/python
+{
+	"name": "mssql-server-testing",
+	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
+	"context": "..",
+	"dockerFile": "../Dockerfile.dev",
+  "postStartCommand": "uvicorn sql-server-test:app --reload",
+  "runArgs": ["--env-file", ".env"],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.pylint"
+      ]
+    }
+  }
+}
