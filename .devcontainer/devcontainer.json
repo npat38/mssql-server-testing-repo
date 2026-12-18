@@ -3,10 +3,14 @@
 {
 	"name": "mssql-server-testing",
 	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-	"context": "..",
-	"dockerFile": "../Dockerfile.dev",
+	"dockerComposeFile": "../docker-compose.yaml",
+  // "dockerFile": "../Dockerfile.dev",
+  // "context": "..",
+	"service": "mssql-server-testing",
+	"workspaceFolder": "/code",
+	"shutdownAction": "stopCompose",
+	"overrideCommand": true,
   "postStartCommand": "uvicorn sql-server-test:app --reload",
-  "runArgs": ["--env-file", ".env"],
   "customizations": {
     "vscode": {
       "extensions": [

@@ -9,31 +9,37 @@ import sqlalchemy
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.engine import URL
+from sqlalchemy.sql import func
+from urllib.parse import quote_plus
 
 load_dotenv() #this will allow us to load the .env file and use the variables in it
 
-#this is the connection string that will set up all the variable needed to connect to the database.
-connection = f"""
-    DRIVER={{{os.getenv('DRIVER_NAME')}}};
-    SERVER={os.getenv('SERVER_NAME')};
-    DATABASE={os.getenv('DATABASE_NAME')};
-    Encrypt=yes;
-    TrustServerCertificate=yes;
-    uid={os.getenv('UID')};
-    pwd={os.getenv('PWD')};
+driver_name = os.getenv('DRIVER_NAME')
+server_name = os.getenv('SERVER_NAME')
+database_name = os.getenv('DATABASE_NAME')
+uid = os.getenv('UID')
+pwd = os.getenv('PWD')
 
-"""
+connection = (
+    f"DRIVER={{{driver_name}}};"
+    f"SERVER={server_name};"
+    f"DATABASE={database_name};"
+    f"UID={uid};"
+    f"PWD={{{pwd}}};"
+    "TrustServerCertificate=yes;"
+)
+
+connection_url = quote_plus(connection)
+
+print('------->', driver_name)
+print('------->', server_name)
+print('------->', database_name)
+print('------->', uid)
+print('------->', pwd)
+
 
 app = FastAPI(title= "Northwinds API", description= "this is a description of working through the Northwinds database using FastAPi")
-engine = create_engine( URL.create("mssql+pyodbc", query={"odbc_connect": connection}))
-
-try:
-    with engine.connect() as conn:
-        conn.execute("SELECT 1")
-        print("Connection successful!")
-except sqlalchemy.exc.OperationalError as err:
-    print("Error code:", err.orig.args[0])  # MySQL error number
-    print("Message:", err.orig)
+engine = create_engine(f"mssql+pyodbc:///?odbc_connect={connection_url}")
     
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
@@ -79,6 +85,8 @@ def get_db():
         yield db
     finally:
         db.close()
+def get_employee_count(db: Session, employee_id: int):
+    return db.query(func.count(Employee.EmployeeID)).filter(Employee.EmployeeID == employee_id).scalar()
 
 @app.get("/")
 def root():
@@ -99,7 +107,6 @@ def get_employee(employee_id: int, db: Session = Depends(get_db)):
 @app.post("/employees", response_model=EmployeeResponse)
 def create_employee(employee: EmployeeCreate, db: Session = Depends(get_db)):
     db_employee = Employee(LastName=employee.LastName, FirstName=employee.FirstName, Title=employee.Title, TitleOfCourtesy=employee.TitleOfCourtesy, City=employee.City, Region=employee.Region, Country=employee.Country)
-
     try:
         db.add(db_employee)
         db.commit()
@@ -125,11 +132,9 @@ def update_employee(employee_id: int, employee: EmployeeCreate, db: Session = De
 @app.delete("/employees/{EmployeeID}")
 def delete_employee(employee_id: int, employee: EmployeeCreate, db: Session = Depends(get_db)):
     db_employee = db.query(Employee).filter(Employee.EmployeeID == employee_id).first()
-    if not db_employee:
+    if db_employee is None:
         raise HTTPException(status_code=404, detail="Employee not found")
 
-    for key, value in employee.model_dump().items():
-            db.delete(db_employee, key, value)
+    db.delete(db_employee)
     db.commit()
-    db.refresh(db_employee)
     return {"detail": "Employee deleted successfully"}
