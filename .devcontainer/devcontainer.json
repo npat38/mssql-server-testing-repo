@@ -2,9 +2,10 @@
 // README at: https://github.com/devcontainers/templates/tree/main/src/python
 {
 	"name": "mssql-server-testing",
+  "context": "..",
 	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
 	"dockerComposeFile": "../docker-compose.yaml",
-  // "dockerFile": "../Dockerfile.dev",
+  "dockerFile": "../Dockerfile.dev",
   // "context": "..",
 	"service": "mssql-server-testing",
 	"workspaceFolder": "/code",

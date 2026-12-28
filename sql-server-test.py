@@ -11,6 +11,8 @@ from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.engine import URL
 from sqlalchemy.sql import func
 from urllib.parse import quote_plus
+from sqlalchemy import text
+
 
 load_dotenv() #this will allow us to load the .env file and use the variables in it
 
@@ -90,7 +92,7 @@ def get_employee_count(db: Session, employee_id: int):
 
 @app.get("/")
 def root():
-    return {"message": "Welcome to the Northwinds API!"}
+    return {"message": "Welcome to the Northwinds API$!!"}
 
 @app.get("/employees", response_model=List[EmployeeResponse])
 def get_employees(db: Session = Depends(get_db)):
@@ -138,3 +140,11 @@ def delete_employee(employee_id: int, employee: EmployeeCreate, db: Session = De
     db.delete(db_employee)
     db.commit()
     return {"detail": "Employee deleted successfully"}
+
+@app.get("/test-db")
+def test_db(db: Session = Depends(get_db)):
+    try:
+        result = db.execute(text("SELECT 1")).scalar()
+        return {"database_connection": "Success", "result": result}
+    except Exception as e:
+        return {"database_connection": "Failed", "error": str(e)}

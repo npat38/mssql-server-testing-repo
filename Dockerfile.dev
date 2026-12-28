@@ -1,3 +1,4 @@
+
 FROM python:3.13-bookworm
 
 WORKDIR /code
@@ -9,7 +10,7 @@ RUN apt-get update && apt-get install -y \
     gnupg2 \
     && rm -rf /var/lib/apt/lists/*
 
-# Add Microsoft repository and install the ODBC Driver
+# Add Microsoft repository and install ODBC Driver
 RUN curl -sSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > /usr/share/keyrings/microsoft-archive-keyring.gpg \
     && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-archive-keyring.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" > /etc/apt/sources.list.d/microsoft.list \
     && apt-get update \
@@ -20,6 +21,7 @@ COPY ./requirements.txt /code/requirements.txt
 
 RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 
-COPY ./sql-server-test.py /code/sql-server-test.py
+# Copy the entire project
+COPY . /code
 
 CMD ["uvicorn", "sql-server-test:app", "--host", "0.0.0.0", "--port", "8000"]
