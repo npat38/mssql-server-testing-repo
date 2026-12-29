@@ -5,13 +5,13 @@
   "context": "..",
 	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
 	"dockerComposeFile": "../docker-compose.yaml",
-  "dockerFile": "../Dockerfile.dev",
+  // "dockerFile": "../Dockerfile.dev",
   // "context": "..",
 	"service": "mssql-server-testing",
 	"workspaceFolder": "/code",
 	"shutdownAction": "stopCompose",
 	"overrideCommand": true,
-  "postStartCommand": "uvicorn sql-server-test:app --reload",
+  "postStartCommand": "uvicorn sql-server-test:app --host 0.0.0.0 --port 8000 --reload",
   "customizations": {
     "vscode": {
       "extensions": [

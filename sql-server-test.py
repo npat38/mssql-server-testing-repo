@@ -19,8 +19,8 @@ load_dotenv() #this will allow us to load the .env file and use the variables in
 driver_name = os.getenv('DRIVER_NAME')
 server_name = os.getenv('SERVER_NAME')
 database_name = os.getenv('DATABASE_NAME')
-uid = os.getenv('UID')
-pwd = os.getenv('PWD')
+uid = os.getenv('DB_UID')
+pwd = os.getenv('DB_PWD')
 
 connection = (
     f"DRIVER={{{driver_name}}};"

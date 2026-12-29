@@ -11,8 +11,8 @@ services:
     restart: no #unless-stopped
     ports:
       - "8000:8000"
-    # volumes:
-    #   - .:/code
+    volumes:
+      - .:/code
     # environment:
     #   - TZ=${TZ}
     #   - DB_HOST=db
