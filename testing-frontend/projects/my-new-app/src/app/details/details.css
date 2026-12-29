@@ -1,0 +1,36 @@
+.content {
+  display: flex;
+  flex-direction: row;
+  justify-self: center;
+  align-self: center;
+  margin-top: 200px;
+}
+
+.left-side {
+    align-self: center;
+    margin-left: -40px;
+    margin-right: 40px;
+}
+
+.right-side {
+    align-self: center;
+    margin-left: 40px;
+    margin-right: -40px;
+
+}
+
+.v-divider {
+  border-left: 2px solid #000;
+  height: 400px;
+  justify-self: center;
+  align-self: center;
+}
+
+.person {
+  width: 200px;
+  height: 200px;
+  text-align: center;
+  align-content: center;
+  background-color: rgb(243, 232, 219);
+  border-radius: 15%;
+}

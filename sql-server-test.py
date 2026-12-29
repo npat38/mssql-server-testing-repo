@@ -148,3 +148,4 @@ def test_db(db: Session = Depends(get_db)):
         return {"database_connection": "Success", "result": result}
     except Exception as e:
         return {"database_connection": "Failed", "error": str(e)}
+
